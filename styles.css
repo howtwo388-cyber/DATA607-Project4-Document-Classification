@@ -1,0 +1,60 @@
+
+
+/* DATA 607 - Project 4 */
+/* Professional Academic Tables */
+
+#quarto-document-content table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #dce5ee;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.94rem;
+  box-shadow: 0 3px 12px rgba(20, 40, 60, 0.06);
+}
+
+/* Table Headers */
+#quarto-document-content table thead th {
+  background-color: #193b57 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  padding: 13px 15px;
+  text-align: left;
+  border-bottom: 3px solid #159b96;
+  box-shadow: none !important;
+}
+
+/* Table Cells */
+#quarto-document-content table tbody td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #e5ebf1;
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+  vertical-align: middle;
+}
+
+/* Alternate Row Colors */
+#quarto-document-content table tbody tr:nth-child(even) td {
+  background-color: #f1f6fa !important;
+}
+
+/* Hover Effect */
+#quarto-document-content table tbody tr:hover td {
+  background-color: #e7f3f5 !important;
+}
+
+/* Last Row */
+#quarto-document-content table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Table Captions */
+#quarto-document-content .quarto-float-tbl
+.quarto-float-caption {
+  color: #344f65;
+  font-weight: 600;
+  font-size: 0.91rem;
+  margin-bottom: 8px;
+}
