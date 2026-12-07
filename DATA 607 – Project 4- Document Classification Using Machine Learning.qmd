@@ -1,7 +1,6 @@
-
 ---
 title: "Project 4: Document Classification Using Machine Learning"
-subtitle: "Part 1 - Approach"
+subtitle: "Approach and Code Base"
 author: "Patricio Romero"
 date: today
 
@@ -31,7 +30,7 @@ Email spam is a common problem because it may contain unwanted advertisements, m
 
 This project will explore how machine learning can classify emails as **spam** (unwanted email) or **ham** (legitimate email). Using a labeled email dataset, the project will examine text patterns and compare two classification models: Naive Bayes and Logistic Regression.
 
-This Approach describes the planned data acquisition, preparation, classification methods, and evaluation. The implementation and results will be presented in the Code Base.
+The Approach explains our plan. The Code Base later in this report shows the implementation and results.
 
 # Project Objectives
 
@@ -61,35 +60,22 @@ This project will answer four research questions:
 
 ## Data Source
 
-The project will use the **Apache SpamAssassin Public Corpus**, a collection of labeled email messages used for spam filtering research.
-
-Two datasets will be selected:
+The project uses the **Apache SpamAssassin Public Corpus**, a collection of labeled email messages used for spam filtering research.
 
 | Dataset | File Name | Description |
 |---|---|---|
 | Easy Ham | `20030228_easy_ham.tar.bz2` | Legitimate email messages |
 | Spam | `20030228_spam.tar.bz2` | Unwanted email messages |
 
+: Selected datasets from Apache SpamAssassin. {#tbl-project4-sources}
+
 **Source:** [Apache SpamAssassin Public Corpus](https://spamassassin.apache.org/old/publiccorpus/)
 
 ## Automated Data Acquisition
 
-The data will be retrieved directly from the SpamAssassin website through an automated HTTP connection in R.
-
-The `download.file()` function will retrieve the compressed files, and `untar()` will extract the email messages. This process does not require manual downloads through a web browser.
-
-After extraction, the project will:
-
-1. Read the email messages into R.
-2. Label each email as spam or ham.
-3. Combine both groups into one dataset.
-4. Check document counts, duplicates, and missing values.
-
-This method will make the data acquisition process reproducible.
+R retrieves the compressed email files directly from the official website using `download.file()` and extracts them using `untar()`. The messages are labeled, combined, and checked for missing or repeated values. This process can be repeated without downloading the data manually.
 
 ## Planned Dataset Variables
-
-The email messages will be organized using the following variables:
 
 | Variable | Description | Data Type |
 |---|---|---|
@@ -99,106 +85,721 @@ The email messages will be organized using the following variables:
 | Text Length | Number of characters | Numeric |
 | Word Count | Number of words | Numeric |
 
-These variables will support text analysis and document classification.
+: Variables used in the classification project. {#tbl-project4-variables}
 
 # Proposed Methodology
 
-The project will use supervised machine learning to classify email messages.
+The project uses supervised machine learning to classify email messages.
 
 ## Text Preprocessing
 
-Before training the models, the email text will be prepared using these steps:
-
-1. **Text Extraction:** Extract the email body and remove unnecessary headers.
-2. **Text Cleaning:** Remove HTML tags, extra spaces, and unwanted characters.
-3. **Text Normalization:** Convert text to lowercase.
-4. **Tokenization:** Separate the text into individual words.
-5. **Feature Extraction:** Convert words into numerical features using word frequencies or TF-IDF.
-
-The process will avoid using information that directly reveals the original spam or ham labels.
+The main steps are extracting the email body, removing unnecessary content, converting text to lowercase, separating it into words, and creating numerical word features. The original spam labels and related email headers will not be used as predictors.
 
 ## Training and Testing
 
-The dataset will be divided into training and testing groups.
-
 | Dataset | Percentage | Purpose |
 |---|---:|---|
-| Training | 80% | Train the classification models |
+| Training | 80% | Train both models |
 | Testing | 20% | Evaluate predictions on unseen emails |
 
-A fixed random seed (`1234`) will be used for reproducibility.
+: Proposed stratified data split. {#tbl-project4-split}
 
-The split will maintain similar proportions of spam and ham in both groups. Text features will be prepared using the training data to prevent data leakage.
+The split will keep similar spam and ham proportions and use a fixed seed of `1234`. The vocabulary will be selected from the training data only to avoid data leakage.
 
 ## Classification Models
 
-Two models will be compared:
+**Naive Bayes** is a probability-based method that predicts a label from word counts.
 
-**Naive Bayes:** A probability-based model that uses the words in an email to predict whether it is spam or ham.
-
-**Logistic Regression:** A model that estimates the probability that an email is spam based on its text features. Regularization will be considered to manage the large number of words.
-
-Both models will use the same training and testing split to support a fair comparison.
+**Logistic Regression** estimates the probability of spam using numerical text features. Regularization will help manage a large vocabulary. Both models will use the same data split.
 
 # Model Evaluation Plan
 
-The models will be evaluated using a confusion matrix and four classification metrics.
+The models will be compared using a confusion matrix and four measures. Spam is the positive class.
 
-| Metric | Description |
+| Metric | Meaning |
 |---|---|
-| Accuracy | Percentage of emails classified correctly |
-| Precision | Percentage of predicted spam emails that are actually spam |
-| Recall | Percentage of actual spam emails correctly identified |
-| F1-Score | Measure that combines precision and recall |
+| Accuracy | Percentage of all correct predictions |
+| Precision | Percentage of predicted spam emails that are spam |
+| Recall | Percentage of actual spam emails correctly found |
+| F1-score | A measure that combines precision and recall |
 
-Spam will be treated as the positive class.
+: Model evaluation measures. {#tbl-project4-metrics}
 
-The confusion matrix will help identify two important errors:
-
-- **False Positive:** A legitimate email is incorrectly classified as spam.
-- **False Negative:** A spam email is incorrectly classified as legitimate.
-
-Special attention will be given to false positives because important emails could be filtered incorrectly.
-
-The results will be used to compare both models and identify areas for improvement.
+We will also compare **false positives** (ham predicted as spam) and **false negatives** (spam predicted as ham). False positives matter because a legitimate message may be filtered incorrectly.
 
 # Expected Challenges and Limitations
 
-The project may face several challenges:
-
-- **Text Quality:** Some emails contain HTML, special characters, and unnecessary information.
-- **Class Imbalance:** Different numbers of spam and ham messages may affect performance.
-- **Classification Errors:** Some legitimate emails may contain words commonly found in spam.
-- **Dataset Age:** The SpamAssassin messages are older and may not represent current email patterns.
-
-Consistent text preprocessing, balanced data splitting, and multiple evaluation metrics will help address these challenges.
+The main challenges are older email formats, class imbalance, similar words in both categories, and the age of the dataset. We will use consistent text preparation and evaluate both models on the same stratified test sample.
 
 # Expected Outcomes and References
 
-The expected outcome is a machine learning system that can classify email messages as spam or ham.
-
-The project will compare Naive Bayes and Logistic Regression, explore common word patterns, and evaluate classification errors.
-
-The Code Base will include data preparation, text analysis, visualizations, model predictions, and evaluation results.
-
-This project will help explain how machine learning can support automatic email classification and identify possible limitations.
+The project aims to compare two email classifiers, show differences in word use, and identify common prediction errors. The results will be presented in the Code Base below.
 
 ## References
 
-Apache Software Foundation. (n.d.). *SpamAssassin public corpus*.
+Apache Software Foundation. (n.d.). *SpamAssassin public corpus*. https://spamassassin.apache.org/old/publiccorpus/
 
-https://spamassassin.apache.org/old/publiccorpus/
+Apache Software Foundation. (n.d.). *Apache SpamAssassin*. https://spamassassin.apache.org/
 
-Apache Software Foundation. (n.d.). *Apache SpamAssassin*.
+---
 
-https://spamassassin.apache.org/
+# Code Base
 
+The analysis follows the complete workflow, from preparing the emails to comparing model predictions. Each result is explained next to its table or figure.
+
+
+
+# Data Acquisition and Validation
+
+The original email files are retrieved and checked using R.
+
+```{r setup-code-base}
+#| include: false
+
+set.seed(1234)
+
+library(knitr)
+library(ggplot2)
+```
+
+## Verify the Downloaded Data
+
+```{r verify-data}
+# Official source
+base_url <- "https://spamassassin.apache.org/old/publiccorpus/"
+
+# Local data folder
+raw_dir <- "Data/raw"
+
+dir.create(
+  raw_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+archives <- c(
+  "20030228_easy_ham.tar.bz2",
+  "20030228_spam.tar.bz2"
+)
+
+folders <- c("easy_ham", "spam")
+
+# Download only if needed
+for (i in seq_along(archives)) {
+
+  archive_path <- file.path(raw_dir, archives[i])
+  folder_path <- file.path(raw_dir, folders[i])
+
+  if (!file.exists(archive_path)) {
+    download.file(
+      paste0(base_url, archives[i]),
+      destfile = archive_path,
+      mode = "wb"
+    )
+  }
+
+  if (!dir.exists(folder_path)) {
+    untar(archive_path, exdir = raw_dir)
+  }
+}
+
+# Count email documents
+count_emails <- function(folder) {
+
+  path <- file.path(raw_dir, folder)
+
+  email_files <- list.files(
+    path,
+    full.names = TRUE
+  )
+
+  email_files <- email_files[
+    !is.na(file.info(email_files)$isdir) &
+    !file.info(email_files)$isdir &
+    basename(email_files) != "cmds"
+  ]
+
+  length(email_files)
+}
+
+# Build summary table
+data_summary <- data.frame(
+  Class = c("Ham", "Spam"),
+  Documents = c(
+    count_emails("easy_ham"),
+    count_emails("spam")
+  )
+)
+
+data_summary$Percentage <- round(
+  data_summary$Documents /
+    sum(data_summary$Documents) * 100,
+  1
+)
+
+# Display the table
+knitr::kable(
+  data_summary,
+  caption = "Email Dataset Distribution",
+  align = c("l", "r", "r")
+)
+```
+
+The class counts are used to plan a stratified train-test split.
+
+
+
+# Data Preparation and Cleaning
+
+Each email is stored as one row with its spam or ham label.
+
+## Reading the Email Messages
+
+Only the email body is used. The code also handles older character encodings.
+
+```{r read-email-messages}
+# Locate email files
+get_email_files <- function(folder) {
+
+  path <- file.path("Data/raw", folder)
+
+  files <- list.files(
+    path,
+    full.names = TRUE
+  )
+
+  info <- file.info(files)
+
+  files[
+    !is.na(info$isdir) &
+      !info$isdir &
+      basename(files) != "cmds"
+  ]
+}
+
+# Load ham and spam file paths
+ham_files <- get_email_files("easy_ham")
+spam_files <- get_email_files("spam")
+
+# Extract email body with safe character encoding
+read_email_body <- function(file) {
+
+  lines <- tryCatch(
+    readLines(
+      file,
+      warn = FALSE,
+      encoding = "bytes",
+      skipNul = TRUE
+    ),
+    error = function(e) character(0)
+  )
+
+  if (length(lines) == 0) {
+    return("")
+  }
+
+  # Keep valid UTF-8 and convert other lines
+  utf8_lines <- iconv(
+    lines,
+    from = "UTF-8",
+    to = "UTF-8",
+    sub = NA
+  )
+
+  invalid <- is.na(utf8_lines)
+
+  if (any(invalid)) {
+    utf8_lines[invalid] <- iconv(
+      lines[invalid],
+      from = "latin1",
+      to = "UTF-8",
+      sub = " "
+    )
+  }
+
+  utf8_lines[is.na(utf8_lines)] <- ""
+
+  # Identify the separator between headers and body
+  separator <- which(
+    trimws(utf8_lines) == ""
+  )
+
+  if (
+    length(separator) == 0 ||
+    separator[1] >= length(utf8_lines)
+  ) {
+    return("")
+  }
+
+  # Extract only the email body
+  body <- utf8_lines[
+    (separator[1] + 1):length(utf8_lines)
+  ]
+
+  paste(body, collapse = " ")
+}
+
+# Combine ham and spam documents
+email_files <- c(
+  ham_files,
+  spam_files
+)
+
+email_classes <- c(
+  rep("Ham", length(ham_files)),
+  rep("Spam", length(spam_files))
+)
+
+# Create the structured dataset
+email_data <- data.frame(
+  email_id = paste0(
+    tolower(email_classes),
+    "_",
+    basename(email_files)
+  ),
+  class = factor(
+    email_classes,
+    levels = c("Ham", "Spam")
+  ),
+  email_text = vapply(
+    email_files,
+    read_email_body,
+    character(1)
+  ),
+  stringsAsFactors = FALSE
+)
+
+# Validate imported documents
+cat("Total emails loaded:", nrow(email_data), "\n")
+cat("Ham emails:", sum(email_data$class == "Ham"), "\n")
+cat("Spam emails:", sum(email_data$class == "Spam"), "\n")
+```
+
+## Text Cleaning
+
+The message text is converted to lowercase and basic HTML, punctuation, and extra spaces are removed.
+
+```{r clean-email-text}
+# Clean email text
+clean_email <- function(text) {
+
+  if (is.na(text) || !nzchar(text)) {
+    return("")
+  }
+
+  # Convert to lowercase
+  text <- tolower(text)
+
+  # Remove HTML tags
+  text <- gsub(
+    "<[^>]+>",
+    " ",
+    text
+  )
+
+  # Remove HTML entities
+  text <- gsub(
+    "&[[:alnum:]#]+;",
+    " ",
+    text
+  )
+
+  # Remove punctuation
+  text <- gsub(
+    "[[:punct:]]+",
+    " ",
+    text
+  )
+
+  # Remove extra spaces
+  text <- gsub(
+    "[[:space:]]+",
+    " ",
+    text
+  )
+
+  trimws(text)
+}
+
+# Apply text cleaning
+email_data$clean_text <- vapply(
+  email_data$email_text,
+  clean_email,
+  character(1)
+)
+
+# Calculate text length
+email_data$text_length <- nchar(
+  email_data$clean_text,
+  type = "chars"
+)
+
+# Calculate word count
+email_data$word_count <- vapply(
+  email_data$clean_text,
+  function(text) {
+
+    if (!nzchar(text)) {
+      return(0L)
+    }
+
+    length(
+      strsplit(
+        text,
+        "[[:space:]]+"
+      )[[1]]
+    )
+  },
+  integer(1)
+)
+
+cat("Text cleaning completed.\n")
+cat("Documents processed:", nrow(email_data), "\n")
+```
+
+## Data Quality Check
+
+The following checks identify empty or repeated messages and missing labels.
+
+```{r data-quality-check}
+# Identify empty messages
+empty_messages <- !nzchar(
+  email_data$clean_text
+)
+
+# Identify duplicate nonempty messages
+nonempty_text <- email_data$clean_text[
+  !empty_messages
+]
+
+duplicate_count <- sum(
+  duplicated(nonempty_text)
+)
+
+# Create quality summary
+quality_table <- data.frame(
+  Check = c(
+    "Total Documents",
+    "Empty Cleaned Messages",
+    "Duplicate Cleaned Messages",
+    "Missing Class Labels",
+    "Unique Email IDs"
+  ),
+  Result = c(
+    nrow(email_data),
+    sum(empty_messages),
+    duplicate_count,
+    sum(is.na(email_data$class)),
+    length(unique(email_data$email_id))
+  )
+)
+
+# Display table
+knitr::kable(
+  quality_table,
+  caption = "Data Quality Summary",
+  align = c("l", "r")
+)
+```
+
+## Dataset Preview
+
+The preview shows the document variables without exposing email content.
+
+```{r prepared-data-preview}
+# Select variables for preview
+preview_table <- head(
+  email_data[
+    c(
+      "email_id",
+      "class",
+      "text_length",
+      "word_count"
+    )
+  ],
+  8
+)
+
+# Display preview
+knitr::kable(
+  preview_table,
+  col.names = c("Email ID", "Class", "Text Length", "Word Count"),
+  caption = "Prepared Email Dataset Preview",
+  align = c("l", "l", "r", "r")
+)
+```
+
+Empty and repeated texts are excluded before the data split.
+
+# Analysis and Results
+
+## Word Patterns in Spam and Ham
+
+We first compare the most common words in legitimate and spam messages. The chart shows frequencies per 1,000 words to account for differences in class size. Common English stop words are excluded.
+
+```{r rq1-text-patterns}
+#| fig-width: 9
+#| fig-height: 5.5
+
+library(quanteda)
+library(quanteda.textmodels)
+library(glmnet)
+
+# Use the cleaned text for a descriptive word comparison.
+eda_tokens <- quanteda::tokens(
+  email_data$clean_text,
+  remove_punct = TRUE,
+  remove_numbers = TRUE,
+  remove_symbols = TRUE
+)
+eda_tokens <- quanteda::tokens_tolower(eda_tokens)
+eda_tokens <- quanteda::tokens_remove(eda_tokens, quanteda::stopwords("en"))
+eda_tokens <- quanteda::tokens_keep(
+  eda_tokens, "^[a-z]{3,}$", valuetype = "regex"
+)
+
+eda_dfm <- quanteda::dfm(eda_tokens)
+class_dfm <- quanteda::dfm_group(eda_dfm, groups = email_data$class)
+class_words <- as.matrix(class_dfm)
+word_rates <- sweep(class_words, 1, rowSums(class_words), "/") * 1000
+
+# Eight common words per class, with normalized frequencies.
+top_words <- do.call(rbind, lapply(rownames(word_rates), function(group) {
+  ranked <- sort(word_rates[group, ], decreasing = TRUE)
+  selected <- head(ranked, 8)
+  data.frame(Class = group, Word = names(selected),
+             Per_1000 = as.numeric(selected))
+}))
+rownames(top_words) <- NULL
+
+ggplot(top_words, aes(x = reorder(Word, Per_1000), y = Per_1000,
+                      fill = Class)) +
+  geom_col(show.legend = FALSE, width = 0.7) +
+  coord_flip() +
+  facet_wrap(~ Class, scales = "free_y") +
+  scale_fill_manual(values = c(Ham = "#2479B8", Spam = "#E6A14C")) +
+  labs(title = "Common Words in Spam and Ham",
+       subtitle = "Frequency per 1,000 words",
+       x = NULL, y = "Occurrences per 1,000 words") +
+  theme_minimal(base_size = 12)
+```
+
+The most frequent words in spam include **`r paste(head(top_words$Word[top_words$Class == "Spam"], 3), collapse = ", ")`**, while ham commonly contains **`r paste(head(top_words$Word[top_words$Class == "Ham"], 3), collapse = ", ")`**. This shows differences in word use between the groups, although frequent words alone do not determine whether an email is spam.
+
+## Model Training
+
+To answer the remaining questions, the email data is divided into training and testing groups. Empty and duplicate cleaned messages are removed before the split. Both models use the same training data and test data.
+
+```{r prepare-model-data}
+
+# Keep valid messages and remove identical cleaned texts.
+model_data <- email_data[
+  !is.na(email_data$clean_text) &
+    nzchar(trimws(email_data$clean_text)), , drop = FALSE
+]
+model_data <- model_data[!duplicated(model_data$clean_text), , drop = FALSE]
+rownames(model_data) <- NULL
+
+set.seed(1234)
+train_ids <- unlist(lapply(
+  split(seq_len(nrow(model_data)), model_data$class),
+  function(ids) sample(ids, floor(0.8 * length(ids)))
+), use.names = FALSE)
+train_data <- model_data[sort(train_ids), , drop = FALSE]
+test_data <- model_data[-sort(train_ids), , drop = FALSE]
+
+# Use exactly the same tokenization for training and testing.
+prepare_tokens <- function(text) {
+  result <- quanteda::tokens(text, remove_punct = TRUE,
+                            remove_numbers = TRUE, remove_symbols = TRUE)
+  result <- quanteda::tokens_tolower(result)
+  result <- quanteda::tokens_remove(result, quanteda::stopwords("en"))
+  quanteda::tokens_keep(result, "^[a-z]{3,}$", valuetype = "regex")
+}
+
+train_dfm <- quanteda::dfm(prepare_tokens(train_data$clean_text))
+train_dfm <- quanteda::dfm_trim(train_dfm, min_docfreq = 3, max_n = 3000)
+if (quanteda::nfeat(train_dfm) == 0) stop("No text features remain.")
+
+test_dfm <- quanteda::dfm(prepare_tokens(test_data$clean_text))
+test_dfm <- quanteda::dfm_match(test_dfm, quanteda::featnames(train_dfm))
+
+# Multinomial Naive Bayes with document-frequency class priors.
+nb_model <- quanteda.textmodels::textmodel_nb(
+  train_dfm, y = train_data$class,
+  distribution = "multinomial", prior = "docfreq"
+)
+nb_predictions <- as.character(predict(nb_model, newdata = test_dfm,
+                                       type = "class"))
+
+# Regularized logistic regression with training-only cross-validation.
+x_train <- as(train_dfm, "dgCMatrix")
+x_test <- as(test_dfm, "dgCMatrix")
+y_train <- as.integer(train_data$class == "Spam")
+set.seed(1234)
+logistic_model <- glmnet::cv.glmnet(
+  x_train, y_train, family = "binomial", alpha = 1,
+  nfolds = 5, type.measure = "deviance"
+)
+logistic_prob <- as.numeric(predict(logistic_model, newx = x_test,
+                                    s = "lambda.min", type = "response"))
+logistic_predictions <- ifelse(logistic_prob >= 0.5, "Spam", "Ham")
+```
+
+```{r training-summary}
+training_table <- data.frame(
+  Class = c("Ham", "Spam"),
+  Training = as.integer(table(factor(train_data$class, levels = c("Ham", "Spam")))),
+  Testing = as.integer(table(factor(test_data$class, levels = c("Ham", "Spam"))))
+)
+knitr::kable(training_table, caption = "Training and Test Samples",
+             align = c("l", "r", "r"))
+```
+
+## Classification Performance
+
+After training, both models were tested on emails they had not seen before. The table reports accuracy, precision, recall, and F1-score, treating spam as the positive class.
+
+```{r rq2-model-accuracy}
+# Calculate accuracy, precision, recall and F1-score.
+calculate_metrics <- function(actual, predicted, model) {
+  actual <- as.character(actual)
+  predicted <- as.character(predicted)
+  stopifnot(length(actual) == length(predicted),
+            !anyNA(actual), !anyNA(predicted),
+            all(actual %in% c("Ham", "Spam")),
+            all(predicted %in% c("Ham", "Spam")))
+  tp <- sum(actual == "Spam" & predicted == "Spam")
+  tn <- sum(actual == "Ham" & predicted == "Ham")
+  fp <- sum(actual == "Ham" & predicted == "Spam")
+  fn <- sum(actual == "Spam" & predicted == "Ham")
+  divide <- function(a, b) if (b == 0) 0 else a / b
+  precision <- divide(tp, tp + fp)
+  recall <- divide(tp, tp + fn)
+  data.frame(Model = model,
+             Accuracy = divide(tp + tn, length(actual)),
+             Precision = precision, Recall = recall,
+             F1 = divide(2 * precision * recall, precision + recall),
+             TP = tp, TN = tn, FP = fp, FN = fn)
+}
+
+model_metrics <- rbind(
+  calculate_metrics(test_data$class, nb_predictions, "Naive Bayes"),
+  calculate_metrics(test_data$class, logistic_predictions, "Logistic Regression")
+)
+metrics_table <- model_metrics[, c("Model", "Accuracy", "Precision", "Recall", "F1")]
+metrics_table[, -1] <- round(metrics_table[, -1] * 100, 2)
+names(metrics_table)[5] <- "F1-Score"
+knitr::kable(metrics_table, caption = "Test Performance (%)",
+             align = c("l", "r", "r", "r", "r"))
+```
+
+On **`r nrow(test_data)`** test emails, Naive Bayes correctly classified **`r sprintf("%.2f%%", 100 * model_metrics$Accuracy[1])`** of messages, compared with **`r sprintf("%.2f%%", 100 * model_metrics$Accuracy[2])`** for Logistic Regression. Because ham is more common than spam, we also examine precision, recall, and F1-score rather than relying on accuracy alone.
+
+## Comparing the Classification Models
+
+The figure compares the four evaluation measures for Naive Bayes and Logistic Regression using the same test sample.
+
+```{r rq3-comparison-chart}
+#| fig-width: 9
+#| fig-height: 5.5
+
+performance_chart <- data.frame(
+  Model = rep(model_metrics$Model, times = 4),
+  Metric = rep(c("Accuracy", "Precision", "Recall", "F1-score"),
+               each = nrow(model_metrics)),
+  Value = c(model_metrics$Accuracy, model_metrics$Precision,
+            model_metrics$Recall, model_metrics$F1)
+)
+performance_chart$Metric <- factor(performance_chart$Metric,
+  levels = c("Accuracy", "Precision", "Recall", "F1-score"))
+
+ggplot(performance_chart, aes(Metric, Value, fill = Model)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.65) +
+  geom_text(aes(label = sprintf("%.1f%%", 100 * Value)),
+            position = position_dodge(width = 0.75),
+            vjust = -0.35, size = 3.3) +
+  scale_y_continuous(limits = c(0, 1.12),
+    labels = function(x) paste0(round(x * 100), "%")) +
+  scale_fill_manual(values = c("Naive Bayes" = "#2479B8",
+                                "Logistic Regression" = "#E6A14C")) +
+  labs(title = "Comparison of Classification Models", x = NULL,
+       y = "Test Score", fill = "Model") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+```
+
+```{r rq3-select-model}
+
+best_f1 <- max(model_metrics$F1)
+best_models <- model_metrics$Model[abs(model_metrics$F1 - best_f1) < 1e-10]
+best_text <- if (length(best_models) == 2) {
+  "Both models achieved the same F1-score"
+} else {
+  paste(best_models[1], "achieved the higher F1-score")
+}
+```
+
+**`r best_text`** on this test sample. Naive Bayes recorded **`r sprintf("%.2f%%", 100 * model_metrics$Precision[1])`** precision and **`r sprintf("%.2f%%", 100 * model_metrics$Recall[1])`** recall; Logistic Regression recorded **`r sprintf("%.2f%%", 100 * model_metrics$Precision[2])`** precision and **`r sprintf("%.2f%%", 100 * model_metrics$Recall[2])`** recall. Precision reflects how many predicted spam emails were actually spam, while recall shows how much spam was detected.
+
+## Classification Errors
+
+The confusion matrices show where each model made mistakes. A **false positive** is a legitimate email labeled as spam; a **false negative** is spam labeled as legitimate.
+
+```{r rq4-confusion-chart}
+#| fig-width: 9
+#| fig-height: 5
+
+make_confusion <- function(actual, predicted, model) {
+  data <- as.data.frame(table(
+    Actual = factor(actual, levels = c("Ham", "Spam")),
+    Predicted = factor(predicted, levels = c("Ham", "Spam"))
+  ))
+  data$Model <- model
+  data
+}
+confusion_data <- rbind(
+  make_confusion(test_data$class, nb_predictions, "Naive Bayes"),
+  make_confusion(test_data$class, logistic_predictions,
+                 "Logistic Regression")
+)
+
+ggplot(confusion_data, aes(x = Predicted, y = Actual, fill = Freq)) +
+  geom_tile(color = "white", linewidth = 1.5) +
+  geom_text(aes(label = Freq), size = 5, fontface = "bold") +
+  facet_wrap(~ Model, nrow = 1) +
+  scale_fill_gradient(low = "#EDF5FA", high = "#2479B8") +
+  labs(title = "Confusion Matrices", x = "Predicted Class",
+       y = "Actual Class", fill = "Emails") +
+  coord_equal() +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid = element_blank())
+```
+
+Naive Bayes incorrectly flagged **`r model_metrics$FP[1]`** legitimate emails (**`r sprintf("%.2f%%", 100 * model_metrics$FP[1] / (model_metrics$FP[1] + model_metrics$TN[1]))`** of ham) and missed **`r model_metrics$FN[1]`** spam emails (**`r sprintf("%.2f%%", 100 * model_metrics$FN[1] / (model_metrics$FN[1] + model_metrics$TP[1]))`** of spam). Logistic Regression flagged **`r model_metrics$FP[2]`** legitimate emails (**`r sprintf("%.2f%%", 100 * model_metrics$FP[2] / (model_metrics$FP[2] + model_metrics$TN[2]))`** of ham) and missed **`r model_metrics$FN[2]`** spam emails (**`r sprintf("%.2f%%", 100 * model_metrics$FN[2] / (model_metrics$FN[2] + model_metrics$TP[2]))`** of spam). These rates show the practical cost of each type of error.
+
+# Conclusion
+
+This project used the SpamAssassin corpus to analyze email text and compare two classification models. The following findings summarize the four research questions.
+
+**1. What differences in word usage can be found between spam and legitimate emails?**
+
+Spam messages frequently contained **`r paste(head(top_words$Word[top_words$Class == "Spam"], 3), collapse = ", ")`**, while legitimate emails commonly contained **`r paste(head(top_words$Word[top_words$Class == "Ham"], 3), collapse = ", ")`**. The word-frequency analysis showed differences in language across the two categories.
+
+**2. How accurately can machine learning classify emails as spam or ham?**
+
+On **`r nrow(test_data)`** unseen test emails, Naive Bayes achieved **`r sprintf("%.2f%%", 100 * model_metrics$Accuracy[1])`** accuracy and Logistic Regression achieved **`r sprintf("%.2f%%", 100 * model_metrics$Accuracy[2])`** accuracy.
+
+**3. How do Naive Bayes and Logistic Regression compare using accuracy, precision, recall, and F1-score?**
+
+Naive Bayes reached **`r sprintf("%.2f%%", 100 * model_metrics$F1[1])`** F1-score, compared with **`r sprintf("%.2f%%", 100 * model_metrics$F1[2])`** for Logistic Regression. **`r if (length(best_models) == 2) "Both models had the same F1-score." else paste(best_models[1], "had the higher F1-score.")`** The comparison also considered precision and recall, which are shown in the results table.
+
+**4. How often do the models incorrectly classify spam or legitimate emails?**
+
+Naive Bayes produced **`r model_metrics$FP[1]`** false positives (**`r sprintf("%.2f%%", 100 * model_metrics$FP[1] / (model_metrics$FP[1] + model_metrics$TN[1]))`** of ham emails) and **`r model_metrics$FN[1]`** false negatives (**`r sprintf("%.2f%%", 100 * model_metrics$FN[1] / (model_metrics$FN[1] + model_metrics$TP[1]))`** of spam emails). Logistic Regression produced **`r model_metrics$FP[2]`** false positives (**`r sprintf("%.2f%%", 100 * model_metrics$FP[2] / (model_metrics$FP[2] + model_metrics$TN[2]))`** of ham emails) and **`r model_metrics$FN[2]`** false negatives (**`r sprintf("%.2f%%", 100 * model_metrics$FN[2] / (model_metrics$FN[2] + model_metrics$TP[2]))`** of spam emails).
+
+Overall, both models demonstrated how text features can support email classification. The findings are limited to an older dataset and one train-test split; future work could test newer messages and improve decoding of encoded email content.
 
 # AI Use
 
-ChatGPT was used to help organize the project approach, explain the assignment requirements, improve the English writing, and provide guidance on data acquisition and machine learning methods.
-
-I reviewed the proposed methods, selected the dataset, and ran the data acquisition code in R. ChatGPT also helped improve the document structure and table formatting.
-
-The project decisions and final content were reviewed by me. The model implementation, analysis, and results will be completed and verified in the Code Base.
-
+ChatGPT was used to help organize the project, explain the classification methods, review R code, and improve the English writing. I use RStudio to run the code and verify the results before submitting the final report.

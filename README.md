@@ -28,3 +28,7 @@ https://rpubs.com/howtwo3/DATA607-Project4-Approach
 Patricio Romero
 
 DATA 607 - Fall 2026
+
+## Final RPubs Report
+
+https://rpubs.com/howtwo3/DATA607-Project4-Final
