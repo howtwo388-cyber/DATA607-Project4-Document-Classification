@@ -8,7 +8,7 @@ to classify emails as spam or ham.
 ## Project Parts
 
 - [x] Part 1 - Approach
-- [ ] Part 2 - Code Base
+- [x] Part 2 - Code Base
 - [ ] Part 3 - Video Explainer
 
 ## Published Approach
